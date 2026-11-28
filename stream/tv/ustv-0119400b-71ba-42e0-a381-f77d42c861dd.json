@@ -1,1 +1,1 @@
-{"streams":[{"url":"http://4.30.180.36:8420/disneychannel/index.m3u8?token=test","behaviorHints":{"notWebReady":true},"name":"HD","description":"HV:4"}]}
+{"streams":[{"url":"http://4.30.180.36:8420/disneychannel/index.m3u8?token=test","behaviorHints":{"notWebReady":true},"name":"Disney Channel","description":"HD \u00b7 HTTP feed"}]}

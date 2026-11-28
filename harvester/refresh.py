@@ -6,6 +6,7 @@ import asyncio
 import json
 from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
@@ -18,11 +19,17 @@ STREAM_INDEX = "https://iptv-org.github.io/api/streams.json"
 IDENTITIES = ROOT / "deploy/channel-identities.json"
 
 
+class SourceFeed(NamedTuple):
+    feed_id: str | None
+    url: str
+    title: str
+
+
 def _read(path: Path):
     return json.loads(path.read_text())
 
 
-def _load_index() -> dict[str, list[tuple[str | None, str]]]:
+def _load_index() -> dict[str, list[SourceFeed]]:
     with urlopen(STREAM_INDEX, timeout=30) as response:
         rows = json.load(response)
     urls = defaultdict(list)
@@ -41,13 +48,34 @@ def _load_index() -> dict[str, list[tuple[str | None, str]]]:
             and not parsed.username and not parsed.password
             and not row.get("referrer") and not row.get("user_agent")
         ):
-            urls[channel].append((row.get("feed"), url))
+            title = " ".join((row.get("title") or "").split())
+            urls[channel].append(SourceFeed(row.get("feed"), url, title))
     if not urls:
         raise RuntimeError("The stream index did not return usable channel IDs")
     return urls
 
 
-def _snapshot(identities: list[dict], working: dict, candidates: dict) -> dict[Path, dict]:
+def _candidate_labels(
+    identities: list[dict], index: dict[str, list[SourceFeed]]
+) -> dict[str, dict[str, str]]:
+    candidates = {}
+    for row in identities:
+        channel_name = row["name"].strip()
+        labels = dict.fromkeys(row.get("verified_urls", []), channel_name)
+        for feed in index.get(row["iptv_org"], []):
+            if "feeds" not in row or feed.feed_id in row["feeds"]:
+                labels[feed.url] = feed.title or labels.get(feed.url, channel_name)
+        candidates[row["id"]] = labels
+    return candidates
+
+
+def _label_stream(stream: dict, title: str) -> dict:
+    quality = "Full HD" if stream["name"] == "FHD" else stream["name"]
+    description = f"{quality} · HTTP feed" if urlsplit(stream["url"]).scheme == "http" else quality
+    return {**stream, "name": title, "description": description}
+
+
+def _snapshot(identities: list[dict], working: dict, candidates: dict[str, dict[str, str]]) -> dict[Path, dict]:
     files = {}
     catalog = []
     by_genre = defaultdict(list)
@@ -58,9 +86,13 @@ def _snapshot(identities: list[dict], working: dict, candidates: dict) -> dict[P
         meta = _read(ROOT / meta_path)["meta"]
         if meta["name"] != row["name"] or meta["id"] != channel_id:
             raise ValueError(f"Channel identity does not match metadata for {channel_id}")
-        verified = [working[url] for url in candidates[channel_id] if url in working]
+        labels = candidates[channel_id]
+        verified = [working[url] for url in labels if url in working]
         verified.sort(key=lambda result: (not result.url.startswith("https://"), result.url))
-        streams = [_make_stream_entry(result.model_dump()) for result in verified]
+        streams = [
+            _label_stream(_make_stream_entry(result.model_dump()), labels[result.url])
+            for result in verified
+        ]
         meta["streams"] = streams
         files[meta_path] = {"meta": meta}
         files[stream_path] = {"streams": streams}
@@ -76,15 +108,7 @@ def _snapshot(identities: list[dict], working: dict, candidates: dict) -> dict[P
 
 async def refresh(timeout: float, concurrency: int, output: Path) -> dict:
     identities = _read(IDENTITIES)
-    index = _load_index()
-    candidates = {
-        row["id"]: list(dict.fromkeys([
-            *row.get("verified_urls", []),
-            *(url for feed, url in index.get(row["iptv_org"], [])
-              if "feeds" not in row or feed in row["feeds"]),
-        ]))
-        for row in identities
-    }
+    candidates = _candidate_labels(identities, _load_index())
     probe_urls = dict.fromkeys(url for urls in candidates.values() for url in urls)
     results = await test_streams(
         [ParsedStream(url=url) for url in probe_urls], timeout=timeout, concurrency=concurrency,

@@ -1,1 +1,1 @@
-{"streams":[{"url":"https://jmp2.uk/plu-654ca7f92c1d3300086b608c.m3u8","behaviorHints":{"notWebReady":true},"name":"SD","description":"HV:JMP2"},{"url":"http://41.205.93.154/NICKTOONS/index.m3u8","behaviorHints":{"notWebReady":true},"name":"FHD","description":"HV:41"}]}
+{"streams":[{"url":"https://jmp2.uk/plu-654ca7f92c1d3300086b608c.m3u8","behaviorHints":{"notWebReady":true},"name":"NickToons","description":"SD"},{"url":"http://41.205.93.154/NICKTOONS/index.m3u8","behaviorHints":{"notWebReady":true},"name":"Nicktoons","description":"Full HD \u00b7 HTTP feed"}]}
