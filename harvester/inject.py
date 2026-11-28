@@ -21,6 +21,7 @@ _NON_US_SUFFIXES = [
 ]
 
 _NON_US_URL_PATTERNS = ["qvcuk", "tvkaista.net"]
+_REELZ_FAST_ALIAS = re.compile(r"^reelz famous and infamous\b", re.IGNORECASE)
 
 
 def _normalize(name: str) -> str:
@@ -77,8 +78,13 @@ def _match_streams(channels: list[dict], working: list[dict], catalog_norms: set
             stream_name = (r.get("channel_name") or "").strip()
             if not stream_name:
                 continue
+            stream_name = _REELZ_FAST_ALIAS.sub("REELZ Famous & Infamous", stream_name)
             s_norm = _normalize(stream_name)
             s_lower = stream_name.lower().strip()
+
+            # The free Famous & Infamous channel has its own schedule.
+            if ch_norm == "reelz" and s_norm.startswith("reelzfamousinfamous"):
+                continue
 
             if s_norm == ch_norm:
                 matches.setdefault(ch_id, []).append(r)

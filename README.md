@@ -1,16 +1,16 @@
-# USA TV Next
+# USA TV Next (Trial)
 
-190 live TV channels across 10 genres: Sports, Entertainment, News, Premium, Kids, Lifestyle, Documentaries, Local, Music, Latino.
+Live TV channels across 10 genres: Sports, Entertainment, News, Premium, Kids, Lifestyle, Documentaries, Local, Music, Latino.
 
 Static Stremio addon hosted entirely on GitHub using raw URLs — no server required.
 
 ## Install
 
 ```
-stremio://raw.githubusercontent.com/yowmamasita/usa-tv-next/main/manifest.json
+stremio://raw.githubusercontent.com/GabrielDieterly/usa-tv-next/fix/reelz-feed-label/manifest.json
 ```
 
-[Install via Stremio Web](https://web.stremio.com/#/addons?addon=https%3A%2F%2Fraw.githubusercontent.com%2Fyowmamasita%2Fusa-tv-next%2Fmain%2Fmanifest.json)
+[Install via Stremio Web](https://web.stremio.com/#/addons?addon=https%3A%2F%2Fraw.githubusercontent.com%2FGabrielDieterly%2Fusa-tv-next%2Ffix%2Freelz-feed-label%2Fmanifest.json)
 
 ## Routes
 

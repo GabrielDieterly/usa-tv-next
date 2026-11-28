@@ -15,6 +15,23 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class StreamFiles(unittest.TestCase):
+    def test_reelz_cable_and_famous_infamous_match_separately(self):
+        channels = [
+            {"id": "reelz", "name": "Reelz"},
+            {"id": "reelz-fast", "name": "REELZ Famous & Infamous"},
+        ]
+        cable = {"channel_name": "Reelz (HD)"}
+        fast = [
+            {"channel_name": "REELZ Famous & Infamous"},
+            {"channel_name": "Reelz Famous and Infamous (720p)"},
+            {"channel_name": "Reelz Famous Infamous"},
+        ]
+        norms = {"reelz", "reelzfamousinfamous"}
+        self.assertEqual(
+            inject._match_streams(channels, [cable, *fast], norms),
+            {"reelz": [cable], "reelz-fast": fast},
+        )
+
     def test_no_stream_file_serves_a_dead_host_and_each_has_the_catalogs_streams(self):
         catalog = {ch["id"]: ch.get("streams", []) for ch in json.loads((ROOT / "catalog/tv/all.json").read_text())["metas"]}
         dead, missing = [], []
