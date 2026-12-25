@@ -1,1 +1,1 @@
-{"streams":[{"url":"https://nhl-firetv.amagi.tv/playlist.m3u8","behaviorHints":{"notWebReady":true},"name":"NHL Network","description":"Full HD"}]}
+{"streams":[{"url":"https://nhl-firetv.amagi.tv/playlist.m3u8","behaviorHints":{"notWebReady":true},"name":"NHL Network","description":"Full HD"},{"url":"http://edge02.cdn.omxx.net/live/en/us/unit/nhl_network/index.m3u8","behaviorHints":{"notWebReady":true},"name":"NHL Network","description":"HD \u00b7 HTTP feed"}]}

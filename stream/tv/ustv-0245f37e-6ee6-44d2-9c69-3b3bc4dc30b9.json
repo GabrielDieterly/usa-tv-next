@@ -1,1 +1,1 @@
-{"streams":[{"url":"http://23.237.104.27:8080/USA_NFL_NETWORK/index.m3u8","behaviorHints":{"notWebReady":true},"name":"NFL Network","description":"Full HD \u00b7 HTTP feed"},{"url":"http://edge02.cdn.omxx.net/live/en/us/unit/nfl_network/index.m3u8","behaviorHints":{"notWebReady":true},"name":"NFL Network","description":"HD \u00b7 HTTP feed"}]}
+{"streams":[{"url":"http://edge02.cdn.omxx.net/live/en/us/unit/nfl_network/index.m3u8","behaviorHints":{"notWebReady":true},"name":"NFL Network","description":"HD \u00b7 HTTP feed"}]}
